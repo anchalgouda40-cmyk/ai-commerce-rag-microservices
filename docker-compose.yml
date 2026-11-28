@@ -1,0 +1,19 @@
+services:
+  commerce-api:
+    build:
+      context: .
+      dockerfile: commerce_service/Dockerfile
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  pdf-qa-gradio:
+    build:
+      context: .
+      dockerfile: pdf_qa_service/Dockerfile
+    ports:
+      - "7860:7860"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    restart: unless-stopped
