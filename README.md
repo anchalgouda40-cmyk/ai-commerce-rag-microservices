@@ -11,6 +11,14 @@ Two containerized AI microservices built with **FastAPI, Docker, LlamaIndex, FAI
    - Grounded question answering with explicit page/chunk citations
    - Interactive **Gradio** web interface for uploading PDFs and asking questions
 
+## Live Running Screenshots
+
+### 1. AI Commerce Intelligence FastAPI Microservice (`/api/v1/search` Live Query)
+![Commerce Intelligence API Live](screenshots/commerce_api_live.png)
+
+### 2. PDF Document Q&A Chatbot (RAG + Page Citations in Gradio)
+![PDF Document Q&A Gradio Live](screenshots/pdf_qa_gradio_live.png)
+
 ## Quickstart
 
 ```bash
