@@ -3,6 +3,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 from commerce_service.app import app
+from commerce_service.cache_and_pgvector import PGVECTOR_SCHEMA_SQL, TTLCache
 from pdf_qa_service.rag_engine import PDFVectorRAGEngine, TextChunk
 
 
@@ -45,3 +46,11 @@ def test_pdf_rag_engine_grounding_and_citations() -> None:
     assert "FAISS" in ans.answer
     assert len(ans.citations) >= 1
     assert ans.citations[0][1] == 2
+
+
+def test_redis_ttl_cache_and_pgvector_schema() -> None:
+    cache = TTLCache(ttl_seconds=60)
+    cache.set("k1", {"hits": 3})
+    assert cache.get("k1") == {"hits": 3}
+    assert "CREATE EXTENSION IF NOT EXISTS vector" in PGVECTOR_SCHEMA_SQL
+    assert "ivfflat" in PGVECTOR_SCHEMA_SQL

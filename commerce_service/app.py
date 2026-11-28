@@ -6,6 +6,8 @@ from typing import Dict, List, Optional
 from fastapi import FastAPI, Query
 from pydantic import BaseModel
 
+from commerce_service.cache_and_pgvector import TTLCache
+
 
 class Product(BaseModel):
     id: str
@@ -154,6 +156,7 @@ app = FastAPI(
 )
 
 engine = CommerceIntelligenceEngine(PRODUCT_CATALOG)
+search_cache = TTLCache(ttl_seconds=120)
 
 
 @app.get("/")
@@ -166,13 +169,20 @@ def search_and_rank(
     q: str = Query(..., description="User search query"),
     max_price: Optional[float] = Query(None, description="Max budget filter"),
 ) -> RecommendationResponse:
+    cache_key = f"search:{q.strip().lower()}:{max_price}"
+    cached = search_cache.get(cache_key)
+    if cached is not None:
+        return RecommendationResponse.model_validate(cached)
+
     intent = engine.classify_intent(q)
     results = engine.rank_products(query=q, intent=intent, max_price=max_price)
     summary = engine.generate_contextual_rag_summary(q, results)
-    return RecommendationResponse(
+    resp = RecommendationResponse(
         query=q,
         intent=intent,
         total_found=len(results),
         results=results,
         contextual_summary=summary,
     )
+    search_cache.set(cache_key, resp.model_dump())
+    return resp
